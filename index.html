@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What-If Business Simulator</title>
+  <link rel="icon" href="Logo.png" type="image/png" sizes="any">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-left">
+      <span class="logo-mark">◈</span>
+      <div>
+        <h1 class="app-title"> What-If Simulator</h1>
+        <p class="app-sub">Business Scenario Engine By Dhanush K</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+        <span id="themeIcon">☀</span>
+      </button>
+      <div class="live-badge"><span class="pulse"></span>LIVE Simulator</div>
+    </div>
+  </header>
+
+  <div class="page">
+
+    <!-- ══════════ INPUT VARIABLES ══════════ -->
+    <div class="section-block">
+      <div class="section-toprow">
+        <span class="panel-label">INPUT VARIABLES</span>
+        <button class="reset-btn" id="resetBtn">RESET</button>
+      </div>
+
+      <!-- PRICING -->
+      <div class="group-title">PRICING</div>
+
+      <div class="input-row" id="row-price">
+        <div class="input-row-header">
+          <label>Product Price</label>
+          <div class="input-row-right">
+            <span class="unit">$/unit</span>
+            <input type="number" id="priceInput" class="num-input" value="50" min="0" />
+          </div>
+        </div>
+        <input type="range" id="priceSlider" min="0" max="10000" value="50" />
+      </div>
+
+      <div class="input-row" id="row-costPerUnit">
+        <div class="input-row-header">
+          <label>Cost per Unit</label>
+          <div class="input-row-right">
+            <span class="unit">$/unit</span>
+            <input type="number" id="costPerUnitInput" class="num-input" value="20" min="0" />
+          </div>
+        </div>
+        <input type="range" id="costPerUnitSlider" min="0" max="5000" value="20" />
+      </div>
+
+      <div class="input-row" id="row-discount">
+        <div class="input-row-header">
+          <label>Discount</label>
+          <div class="input-row-right">
+            <span class="unit">%</span>
+            <input type="number" id="discountInput" class="num-input" value="0" min="0" max="80" />
+          </div>
+        </div>
+        <input type="range" id="discountSlider" min="0" max="80" value="0" />
+      </div>
+
+      <div class="input-divider"></div>
+
+      <!-- CUSTOMERS -->
+      <div class="group-title">CUSTOMERS</div>
+
+      <div class="input-row" id="row-customers">
+        <div class="input-row-header">
+          <label>Number of Customers</label>
+          <div class="input-row-right">
+            <input type="number" id="customersInput" class="num-input" value="500" min="0" />
+          </div>
+        </div>
+        <input type="range" id="customersSlider" min="0" max="100000" value="500" />
+      </div>
+
+      <div class="input-row" id="row-churn">
+        <div class="input-row-header">
+          <label>Churn Rate</label>
+          <div class="input-row-right">
+            <span class="unit">%/mo</span>
+            <input type="number" id="churnInput" class="num-input" value="5" min="0" max="100" />
+          </div>
+        </div>
+        <input type="range" id="churnSlider" min="0" max="50" value="5" />
+      </div>
+
+      <div class="input-divider"></div>
+
+      <!-- MARKETING -->
+      <div class="group-title">MARKETING</div>
+
+      <div class="input-row" id="row-marketing">
+        <div class="input-row-header">
+          <label>Marketing Spend</label>
+          <div class="input-row-right">
+            <span class="unit">$/mo</span>
+            <input type="number" id="marketingInput" class="num-input" value="5000" min="0" />
+          </div>
+        </div>
+        <input type="range" id="marketingSlider" min="0" max="50000" value="5000" />
+      </div>
+
+      <div class="input-row" id="row-visitors">
+        <div class="input-row-header">
+          <label>Website Visitors</label>
+          <div class="input-row-right">
+            <span class="unit">/mo</span>
+            <input type="number" id="visitorsInput" class="num-input" value="10000" min="0" />
+          </div>
+        </div>
+        <input type="range" id="visitorsSlider" min="0" max="100000" value="10000" />
+      </div>
+
+      <div class="input-row" id="row-conversion">
+        <div class="input-row-header">
+          <label>Conversion Rate</label>
+          <div class="input-row-right">
+            <span class="unit">%</span>
+            <input type="number" id="conversionInput" class="num-input" value="3" min="0" max="100" step="0.1" />
+          </div>
+        </div>
+        <input type="range" id="conversionSlider" min="0" max="20" step="0.1" value="3" />
+      </div>
+
+      <div class="input-divider"></div>
+
+      <!-- COSTS & GROWTH -->
+      <div class="group-title">COSTS &amp; GROWTH</div>
+
+      <div class="input-row" id="row-fixedCosts">
+        <div class="input-row-header">
+          <label>Fixed Costs</label>
+          <div class="input-row-right">
+            <span class="unit">$/mo</span>
+            <input type="number" id="fixedCostsInput" class="num-input" value="10000" min="0" />
+          </div>
+        </div>
+        <input type="range" id="fixedCostsSlider" min="0" max="100000" value="10000" />
+      </div>
+
+      <div class="input-row" id="row-growth">
+        <div class="input-row-header">
+          <label>Growth Rate</label>
+          <div class="input-row-right">
+            <span class="unit">%/mo</span>
+            <input type="number" id="growthInput" class="num-input" value="10" min="0" max="200" />
+          </div>
+        </div>
+        <input type="range" id="growthSlider" min="0" max="50" value="10" />
+      </div>
+
+      <div class="input-divider"></div>
+
+      <!-- SCENARIO COMPARISON -->
+      <div class="group-title">SCENARIO COMPARISON</div>
+      <div class="scenario-btns">
+        <button class="scen-btn scen-a" id="saveScenA"><span class="scen-dot a"></span>SAVE AS A</button>
+        <button class="scen-btn scen-b" id="saveScenB"><span class="scen-dot b"></span>SAVE AS B</button>
+      </div>
+      <div class="scen-status" id="scenStatus">No scenarios saved yet</div>
+    </div>
+
+    <!-- ══════════ KPI CARDS ══════════ -->
+    <div class="kpi-section">
+      <div class="kpi-grid">
+        <div class="kpi-card accent-green">
+          <div class="glow-ring"></div>
+          <div class="kpi-label">REVENUE</div>
+          <div class="kpi-value" id="kpiRevenue">$0</div>
+          <div class="kpi-sub">Monthly gross</div>
+        </div>
+        <div class="kpi-card accent-blue">
+          <div class="glow-ring"></div>
+          <div class="kpi-label">PROFIT</div>
+          <div class="kpi-value" id="kpiProfit">$0</div>
+          <div class="kpi-sub">After all costs</div>
+        </div>
+        <div class="kpi-card accent-amber">
+          <div class="glow-ring"></div>
+          <div class="kpi-label">MARGIN</div>
+          <div class="kpi-value" id="kpiMargin">0%</div>
+          <div class="kpi-sub">Profit margin</div>
+        </div>
+        <div class="kpi-card accent-purple">
+          <div class="glow-ring"></div>
+          <div class="kpi-label">TOTAL COST</div>
+          <div class="kpi-value" id="kpiCost">$0</div>
+          <div class="kpi-sub">Variable + fixed</div>
+        </div>
+        <div class="kpi-card accent-red">
+          <div class="glow-ring"></div>
+          <div class="kpi-label">BREAK-EVEN</div>
+          <div class="kpi-value" id="kpiBreakeven">0 units</div>
+          <div class="kpi-sub">Units needed</div>
+        </div>
+        <div class="kpi-card accent-teal">
+          <div class="glow-ring"></div>
+          <div class="kpi-label">CUSTOMERS ACQUIRED</div>
+          <div class="kpi-value" id="kpiAcquired">0</div>
+          <div class="kpi-sub">Via conversion</div>
+        </div>
+        <div class="kpi-card accent-orange">
+          <div class="glow-ring"></div>
+          <div class="kpi-label">CLV</div>
+          <div class="kpi-value" id="kpiClv">$0</div>
+          <div class="kpi-sub">Customer lifetime value</div>
+        </div>
+        <div class="kpi-card accent-pink">
+          <div class="glow-ring"></div>
+          <div class="kpi-label">CAC</div>
+          <div class="kpi-value" id="kpiCac">$0</div>
+          <div class="kpi-sub">Acquisition cost</div>
+        </div>
+      </div>
+
+      <div class="discount-banner">
+        <span class="db-label">Revenue After Discount</span>
+        <span class="db-value" id="kpiDiscounted">$0</span>
+        <span class="db-sep">|</span>
+        <span class="db-label">CLV : CAC Ratio</span>
+        <span class="db-value" id="kpiRatio">—</span>
+      </div>
+
+      <div class="scenario-block" id="scenBlock" style="display:none">
+        <div class="section-title">SCENARIO COMPARISON</div>
+        <div class="scen-table-wrap">
+          <table class="scen-table">
+            <thead>
+              <tr>
+                <th>METRIC</th>
+                <th class="col-a">SCENARIO A</th>
+                <th class="col-b">SCENARIO B</th>
+                <th>DELTA</th>
+              </tr>
+            </thead>
+            <tbody id="scenTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ CHARTS ══════════ -->
+    <div class="charts-section">
+      <div class="panel-label" style="margin-bottom:18px;">ANALYTICS CHARTS</div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title">Revenue vs Price</div>
+          <div class="chart-wrap"><canvas id="chartRevPrice"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Profit vs Customers</div>
+          <div class="chart-wrap"><canvas id="chartProfitCust"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Marketing Spend vs Customers Acquired</div>
+          <div class="chart-wrap"><canvas id="chartMktCust"></canvas></div>
+        </div>
+        <div class="chart-card full-width">
+          <div class="chart-title">6-Month Growth Projection</div>
+          <div class="chart-wrap"><canvas id="chartGrowth"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /page -->
+
+  <footer class="app-footer">
+    <span>What-If Business Simulator Built by Dhanush K</span>
+    <span class="footer-sep">·</span>
+    <span>All calculations are client-side.</span>
+    <span class="footer-sep">·</span>
+    <span id="lastCalc">Ready</span>
+    
+    <div class="btn-group">
+        <a href="https://www.linkedin.com/in/dhanushba/" target="_blank" class="btn-small">
+            <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+            LinkedIn
+        </a>
+        <a href="mailto:dhanushkannan094@gmail.com" class="btn-small">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            Email Me
+        </a>
+    </div>
+  </footer>
+       
+
+  <script src="script.js"></script>
+</body>
+</html>
