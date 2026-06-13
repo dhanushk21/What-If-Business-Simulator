@@ -24,35 +24,117 @@ const FIELDS = [
 
 /* ── CALCULATIONS ── */
 function calculate(inp) {
-  const price=+inp.price||0, cpu=+inp.costPerUnit||0, disc=+inp.discount||0;
-  const custs=+inp.customers||0, churn=+inp.churn||0;
-  const mkt=+inp.marketing||0, vis=+inp.visitors||0, conv=+inp.conversion||0;
-  const fc=+inp.fixedCosts||0, gr=+inp.growth||0;
-  const ep=price*(1-disc/100);
-  const rev=price*custs, revD=ep*custs;
-  const totCost=cpu*custs+fc+mkt;
-  const profit=revD-totCost;
-  const margin=revD>0?(profit/revD)*100:0;
-  const acq=Math.round(vis*(conv/100));
-  const cm=ep-cpu;
-  const be=cm>0?Math.ceil((fc+mkt)/cm):Infinity;
-  const life=churn>0?1/(churn/100):0;
-  const clv=ep*life;
-  const cac=acq>0?mkt/acq:0;
-  const ratio=cac>0?clv/cac:null;
-  const proj=[];
-  for(let m=1;m<=6;m++){
-    const g=1+gr/100;
-    const r=revD*Math.pow(g,m);
-    const c=Math.round(custs*Math.pow(g,m)*(1-churn/100));
-    const p=r-(cpu*c+fc+mkt);
-    proj.push({month:`M${m}`,revenue:r,profit:p,customers:c});
+  const price = +inp.price || 0,
+        cpu = +inp.costPerUnit || 0,
+        disc = +inp.discount || 0;
+
+  const custs = +inp.customers || 0,
+        churn = +inp.churn || 0;
+
+  const mkt = +inp.marketing || 0,
+        vis = +inp.visitors || 0,
+        conv = +inp.conversion || 0;
+
+  const fc = +inp.fixedCosts || 0,
+        gr = +inp.growth || 0;
+
+  // Pricing
+  const ep = price * (1 - disc / 100);
+
+  // Revenue
+  const rev = price * custs;
+  const revD = ep * custs;
+
+  // Costs
+  const totCost = cpu * custs + fc + mkt;
+
+  // Profit
+  const profit = revD - totCost;
+  const margin = revD > 0 ? (profit / revD) * 100 : 0;
+
+  // Acquisition
+  const acq = Math.round(vis * (conv / 100));
+
+  // Contribution Margin & Break-even
+  const cm = ep - cpu;
+  const be = cm > 0
+    ? Math.ceil((fc + mkt) / cm)
+    : Infinity;
+
+  // Customer Lifetime
+  const life = churn > 0
+    ? 1 / (churn / 100)
+    : Infinity;
+
+  // Customer Lifetime Value (Lifetime Profit)
+  const clv = life === Infinity
+    ? Infinity
+    : cm * life;
+
+  // Customer Acquisition Cost
+  const cac = acq > 0
+    ? mkt / acq
+    : 0;
+
+  // CLV : CAC Ratio
+  const ratio =
+    cac > 0 && clv !== Infinity
+      ? clv / cac
+      : Infinity;
+
+  // 6-Month Projection
+  const proj = [];
+
+  for (let m = 1; m <= 6; m++) {
+    const g = Math.pow(1 + gr / 100, m);
+
+    const customerFactor = Math.pow(
+      (1 + gr / 100) * (1 - churn / 100),
+      m
+    );
+
+    const c = Math.round(
+      custs * customerFactor
+    );
+
+    const r = revD * g;
+
+    const p =
+      r -
+      (cpu * c + fc + mkt);
+
+    proj.push({
+      month: `M${m}`,
+      revenue: r,
+      profit: p,
+      customers: c
+    });
   }
+
   return {
-    revenue:rev, revenueDiscounted:revD, totalCost:totCost, profit, profitMargin:margin,
-    customersAcquired:acq, breakevenUnits:be, clv, cac, clvCacRatio:ratio, growthProjection:proj,
-    price, costPerUnit:cpu, discount:disc, customers:custs, churn, marketing:mkt,
-    visitors:vis, conversion:conv, fixedCosts:fc, growth:gr, effectivePrice:ep
+    revenue: rev,
+    revenueDiscounted: revD,
+    totalCost: totCost,
+    profit,
+    profitMargin: margin,
+    customersAcquired: acq,
+    breakevenUnits: be,
+    clv,
+    cac,
+    clvCacRatio: ratio,
+    growthProjection: proj,
+
+    price,
+    costPerUnit: cpu,
+    discount: disc,
+    customers: custs,
+    churn,
+    marketing: mkt,
+    visitors: vis,
+    conversion: conv,
+    fixedCosts: fc,
+    growth: gr,
+    effectivePrice: ep
   };
 }
 
